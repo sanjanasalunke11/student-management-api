@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Management System</title>
+<style>
+:root{
+  --bg:#f3f4f6; --card:#ffffff; --text:#1f2933; --muted:#68737d; --line:#dde1e6;
+  --primary:#3d6a73; --primary-d:#2f535a; --primary-l:#e8f0f1;
+  --danger:#b4443f; --danger-d:#9a3732; --ok:#3d7a5a;
+}
+*{box-sizing:border-box;margin:0}
+body{font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.45}
+header{background:#2c3e45;color:#fff;padding:16px 0;border-bottom:3px solid var(--primary)}
+.wrap{max-width:1150px;margin:0 auto;padding:0 20px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+header h1{font-size:20px;font-weight:600}
+header a{color:#cfd9dc;font-size:13px;text-decoration:none}
+header a:hover{color:#fff;text-decoration:underline}
+main.wrap{padding-top:22px;padding-bottom:40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px}
+.card h3{font-size:15px;font-weight:600;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:220px 1fr;gap:16px;margin-bottom:16px}
+.total{text-align:center;display:flex;flex-direction:column;justify-content:center}
+.total span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.total b{font-size:44px;font-weight:600;color:var(--primary);line-height:1.2}
+.bars{display:flex;flex-direction:column;gap:9px}
+.bar-row{display:grid;grid-template-columns:170px 1fr 30px;align-items:center;gap:10px}
+.bar-row .name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track{background:#e9ecef;border-radius:3px;height:8px;overflow:hidden}
+.fill{height:100%;background:var(--primary);transition:width .4s}
+.bar-row .n{text-align:right;font-weight:600}
+.layout{display:grid;grid-template-columns:320px 1fr;gap:16px;align-items:start}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
+label:first-of-type{margin-top:0}
+input{width:100%;padding:9px 10px;border:1px solid #c5cbd2;border-radius:4px;font-size:14px;font-family:inherit;color:var(--text);background:#fff}
+input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-l)}
+.btns{display:flex;gap:8px;margin-top:18px}
+button{font-family:inherit;font-size:14px;border:1px solid transparent;border-radius:4px;padding:9px 16px;cursor:pointer}
+.btn-primary{background:var(--primary);color:#fff;flex:1}
+.btn-primary:hover{background:var(--primary-d)}
+.btn-ghost{background:#fff;color:var(--text);border-color:#c5cbd2}
+.btn-ghost:hover{background:#f3f4f6}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-danger:hover{background:var(--danger-d)}
+.tools{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.tools h3{margin:0;padding:0;border:0}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.search{width:230px}
+select{padding:9px 10px;border:1px solid #c5cbd2;border-radius:4px;font-size:14px;font-family:inherit;color:var(--text);background:#fff;max-width:190px}
+select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-l)}
+th.sortable{cursor:pointer;user-select:none;white-space:nowrap}
+th.sortable:hover{color:var(--text);background:#eef1f4}
+th .arrow{display:inline-block;width:12px;margin-left:4px;color:var(--primary)}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;color:var(--muted);font-size:13px}
+.pager .pbtns{display:flex;align-items:center;gap:8px}
+.pager button{padding:6px 12px;font-size:13px}
+.pager button:disabled{opacity:.45;cursor:not-allowed}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:9px 10px;background:#f7f8fa;border-bottom:1px solid var(--line)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:hover td{background:#fafbfc}
+td small{display:block;color:var(--muted);font-size:12.5px}
+.act{display:flex;gap:6px}
+.link{background:#fff;border:1px solid #c5cbd2;padding:5px 10px;font-size:13px;color:var(--text)}
+.link:hover{background:var(--primary-l);border-color:var(--primary)}
+.link.del{color:var(--danger)}
+.link.del:hover{background:#faeceb;border-color:var(--danger)}
+.empty{text-align:center;padding:36px 10px;color:var(--muted)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;place-items:center;z-index:20;padding:20px}
+.modal.show{display:grid}
+.modal .box{background:#fff;border-radius:6px;padding:22px;max-width:360px;width:100%}
+.modal h3{font-size:16px;margin-bottom:8px}
+.modal p{color:var(--muted)}
+.modal .btns{justify-content:flex-end}
+#toasts{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:8px;z-index:30}
+.toast{background:#2c3e45;color:#fff;padding:11px 16px;border-radius:4px;border-left:4px solid var(--ok);box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.toast.err{border-left-color:var(--danger)}
+@media(max-width:860px){.stats,.layout{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <h1>Student Management System</h1>
+    <a href="/docs" target="_blank">API Documentation</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="stats">
+    <div class="card total"><span>Total Students</span><b id="total">0</b></div>
+    <div class="card"><h3>Course-wise Student Count</h3><div class="bars" id="bars"></div></div>
+  </section>
+
+  <section class="layout">
+    <div class="card">
+      <h3 id="formTitle">Add Student</h3>
+      <form id="form" autocomplete="off">
+        <input type="hidden" id="sid">
+        <label for="name">Name</label>
+        <input id="name" required maxlength="100">
+        <label for="email">Email</label>
+        <input id="email" type="email" required>
+        <label for="roll">Roll Number</label>
+        <input id="roll" required maxlength="30">
+        <label for="course">Course</label>
+        <input id="course" list="courses" required maxlength="100">
+        <datalist id="courses"></datalist>
+        <div class="btns">
+          <button type="submit" class="btn-primary" id="submitBtn">Add Student</button>
+          <button type="button" class="btn-ghost" id="cancelBtn" style="display:none">Cancel</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="tools">
+        <h3 id="listTitle">All Students</h3>
+        <div class="controls">
+          <div class="search"><input id="search" placeholder="Search roll no., name or email"></div>
+          <select id="courseFilter" title="Filter by course"><option value="">All courses</option></select>
+          <button class="btn-ghost" id="exportBtn" type="button">Export CSV</button>
+        </div>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr>
+            <th class="sortable" data-key="id">ID<span class="arrow"></span></th>
+            <th class="sortable" data-key="name">Name<span class="arrow"></span></th>
+            <th class="sortable" data-key="roll_number">Roll No.<span class="arrow"></span></th>
+            <th class="sortable" data-key="course">Course<span class="arrow"></span></th>
+            <th>Actions</th>
+          </tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="empty" id="empty" style="display:none"><span id="emptyMsg">No students found.</span></div>
+      <div class="pager" id="pager">
+        <span id="pageInfo"></span>
+        <div class="pbtns">
+          <button class="btn-ghost" id="prevBtn" type="button">Previous</button>
+          <span id="pageNum"></span>
+          <button class="btn-ghost" id="nextBtn" type="button">Next</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="modal" id="modal">
+  <div class="box">
+    <h3>Delete student</h3>
+    <p id="modalText"></p>
+    <div class="btns">
+      <button class="btn-ghost" id="mCancel">Cancel</button>
+      <button class="btn-danger" id="mOk">Delete</button>
+    </div>
+  </div>
+</div>
+<div id="toasts"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+let all = [], deleteId = null, timer;
+let sortKey = 'id', sortDir = 1, page = 1, searchText = '';
+const PAGE_SIZE = 10;
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function toast(msg, err){
+  const t = document.createElement('div');
+  t.className = 'toast' + (err ? ' err' : '');
+  t.textContent = msg;
+  $('toasts').appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+async function api(path, opts){
+  const res = await fetch(path, opts);
+  const data = await res.json().catch(() => ({}));
+  if(!res.ok){
+    let d = data.detail;
+    if(Array.isArray(d)) d = d.map(e => (e.loc||[]).slice(-1)[0] + ': ' + e.msg).join('; ');
+    throw new Error(d || 'Something went wrong');
+  }
+  return data;
+}
+
+async function loadStats(){
+  const s = await api('/students/stats');
+  $('total').textContent = s.total_students;
+  const entries = Object.entries(s.course_wise_counts).sort((a,b) => b[1]-a[1]);
+  const max = Math.max(1, ...entries.map(e => e[1]));
+  $('bars').innerHTML = entries.length
+    ? entries.map(([c,n]) => `<div class="bar-row"><span class="name" title="${esc(c)}">${esc(c)}</span><div class="track"><div class="fill" style="width:${n/max*100}%"></div></div><span class="n">${n}</span></div>`).join('')
+    : '<span style="color:var(--muted)">No data yet</span>';
+  $('courses').innerHTML = entries.map(e => `<option value="${esc(e[0])}">`).join('');
+
+  // course filter dropdown (keeps the current selection if it still exists)
+  const sel = $('courseFilter'), cur = sel.value;
+  const names = entries.map(e => e[0]).sort((a,b) => a.localeCompare(b));
+  sel.innerHTML = '<option value="">All courses</option>' +
+    names.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  sel.value = names.includes(cur) ? cur : '';
+}
+
+async function loadStudents(){
+  all = searchText
+    ? await api('/students/search?q=' + encodeURIComponent(searchText))
+    : await api('/students?limit=1000');
+  render();
+}
+
+// filter -> sort -> paginate (all done on the loaded list)
+function currentList(){
+  const course = $('courseFilter').value;
+  const list = course ? all.filter(s => s.course === course) : all.slice();
+  list.sort((a,b) => {
+    const x = a[sortKey], y = b[sortKey];
+    const r = sortKey === 'id' ? x - y
+      : String(x).localeCompare(String(y), undefined, {sensitivity:'base', numeric:true});
+    return r * sortDir;
+  });
+  return list;
+}
+
+function render(){
+  const list = currentList();
+  const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+  page = Math.min(Math.max(1, page), pages);
+  const from = (page - 1) * PAGE_SIZE;
+  const rows = list.slice(from, from + PAGE_SIZE);
+
+  $('listTitle').textContent = searchText || $('courseFilter').value ? `Results (${list.length})` : 'All Students';
+  $('rows').innerHTML = rows.map(s => `
+    <tr>
+      <td>${s.id}</td>
+      <td>${esc(s.name)}<small>${esc(s.email)}</small></td>
+      <td>${esc(s.roll_number)}</td>
+      <td>${esc(s.course)}</td>
+      <td><div class="act">
+        <button class="link" onclick="editStudent(${s.id})">Edit</button>
+        <button class="link del" onclick="askDelete(${s.id})">Delete</button>
+      </div></td>
+    </tr>`).join('');
+
+  $('empty').style.display = list.length ? 'none' : 'block';
+  $('emptyMsg').textContent = (searchText || $('courseFilter').value)
+    ? 'No students match your search or filter.' : 'No students added yet.';
+
+  $('pager').style.display = list.length ? 'flex' : 'none';
+  $('pageInfo').textContent = list.length ? `Showing ${from + 1}-${from + rows.length} of ${list.length}` : '';
+  $('pageNum').textContent = `Page ${page} of ${pages}`;
+  $('prevBtn').disabled = page <= 1;
+  $('nextBtn').disabled = page >= pages;
+
+  document.querySelectorAll('th.sortable').forEach(th => {
+    th.querySelector('.arrow').textContent = th.dataset.key === sortKey ? (sortDir === 1 ? '\u25B2' : '\u25BC') : '';
+  });
+}
+
+const refresh = () => Promise.all([loadStats(), loadStudents()]);
+
+function exportCSV(){
+  const list = currentList();
+  if(!list.length){ toast('No students to export', true); return; }
+  const cell = v => '"' + String(v).replace(/"/g, '""') + '"';
+  const lines = [['ID','Name','Email','Roll Number','Course'].map(cell).join(',')]
+    .concat(list.map(s => [s.id, s.name, s.email, s.roll_number, s.course].map(cell).join(',')));
+  const blob = new Blob(['\uFEFF' + lines.join('\r\n')], {type:'text/csv;charset=utf-8;'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'students.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast(`Exported ${list.length} students`);
+}
+
+function resetForm(){
+  $('form').reset(); $('sid').value = '';
+  $('formTitle').textContent = 'Add Student';
+  $('submitBtn').textContent = 'Add Student';
+  $('cancelBtn').style.display = 'none';
+}
+
+window.editStudent = id => {
+  const s = all.find(x => x.id === id); if(!s) return;
+  $('sid').value = s.id; $('name').value = s.name; $('email').value = s.email;
+  $('roll').value = s.roll_number; $('course').value = s.course;
+  $('formTitle').textContent = 'Edit Student (ID ' + s.id + ')';
+  $('submitBtn').textContent = 'Save Changes';
+  $('cancelBtn').style.display = 'block';
+  window.scrollTo({top:0, behavior:'smooth'}); $('name').focus();
+};
+
+window.askDelete = id => {
+  const s = all.find(x => x.id === id); if(!s) return;
+  deleteId = id;
+  $('modalText').textContent = `Are you sure you want to delete ${s.name} (${s.roll_number})? This cannot be undone.`;
+  $('modal').classList.add('show');
+};
+
+$('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const body = JSON.stringify({
+    name: $('name').value.trim(), email: $('email').value.trim(),
+    roll_number: $('roll').value.trim(), course: $('course').value.trim()
+  });
+  const id = $('sid').value;
+  try{
+    await api(id ? '/students/' + id : '/students', {
+      method: id ? 'PUT' : 'POST', headers: {'Content-Type':'application/json'}, body });
+    toast(id ? 'Student updated' : 'Student added');
+    resetForm(); await refresh();
+  }catch(err){ toast(err.message, true); }
+});
+
+$('cancelBtn').onclick = resetForm;
+$('mCancel').onclick = () => $('modal').classList.remove('show');
+$('mOk').onclick = async () => {
+  $('modal').classList.remove('show');
+  try{
+    await api('/students/' + deleteId, {method:'DELETE'});
+    toast('Student deleted'); if($('sid').value == deleteId) resetForm();
+    await refresh();
+  }catch(err){ toast(err.message, true); }
+};
+$('search').addEventListener('input', () => {
+  clearTimeout(timer);
+  timer = setTimeout(() => { searchText = $('search').value.trim(); page = 1; loadStudents().catch(e => toast(e.message, true)); }, 250);
+});
+$('courseFilter').addEventListener('change', () => { page = 1; render(); });
+$('exportBtn').onclick = exportCSV;
+$('prevBtn').onclick = () => { page--; render(); };
+$('nextBtn').onclick = () => { page++; render(); };
+document.querySelectorAll('th.sortable').forEach(th => th.addEventListener('click', () => {
+  const k = th.dataset.key;
+  if(sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = 1; }
+  page = 1; render();
+}));
+
+refresh().catch(e => toast(e.message, true));
+</script>
+</body>
+</html>
